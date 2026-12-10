@@ -41,6 +41,18 @@ function list() {
   }
 }
 
+function undone(args) {
+  const text = args[0] || '';
+  if (!/^\d+$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
+  const data = load();
+  const task = data.tasks.find(t => t.id === Number(text));
+  if (!task) fail(`Không có việc #${text}.`);
+  if (!task.done) fail(`Việc #${task.id} chưa xong, không cần mở lại.`);
+  task.done = false;
+  save(data);
+  console.log(`Đã mở lại #${task.id}: ${task.title}`);
+}
+
 function done(args) {
   const text = args[0] || '';
   if (!/^\d+$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
@@ -53,8 +65,8 @@ function done(args) {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const commands = { add, list, done };
+const commands = { add, list, done, undone };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số>');
+  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | undone <số>');
 }
 commands[command](args);
